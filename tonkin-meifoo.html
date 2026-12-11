@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九巴 6 · 6C · 6D | 東京街 → 美孚</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;--bg:#f1f3f5;--card:#fff;--panel:#f5f6f8;--ink:#18202b;--muted:#667085;--line:#d8dce2;--green:#147044;--red:#c8102e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:16px}main{width:min(100%,540px);background:var(--card);border-radius:22px;padding:clamp(16px,4vw,28px);box-shadow:0 12px 40px #0001}h1,h2,p{margin:0}h1{font-size:clamp(25px,6vw,34px);margin:6px 0}small,.muted,footer{color:var(--muted)}header{padding-bottom:20px;border-bottom:1px solid var(--line)}.hero{margin:20px 0;background:var(--panel);border-radius:14px;padding:18px}.hero-row{display:flex;gap:12px;align-items:center;margin-top:12px}.route{background:var(--red);color:white;border-radius:10px;font-size:23px;font-weight:800;min-width:48px;height:48px;display:grid;place-items:center;flex-shrink:0}.hero .route{width:64px;height:64px;font-size:32px}.destination{flex:1;min-width:0}.destination strong{display:block}.destination small{display:block;font-size:12px}.number{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15}.hero .number{font-size:42px;color:var(--green)}.eta{text-align:right;min-width:0}.eta small{display:block;font-size:11px;margin-top:3px}.route-row,.columns{display:grid;grid-template-columns:minmax(104px,1.5fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center}.columns{font-size:11px;color:var(--muted);padding:0 0 8px}.columns span:not(:first-child){text-align:right}.route-row{padding:15px 0;border-top:1px solid var(--line)}.route-label{display:flex;align-items:center;gap:8px;min-width:0}.route-row .eta:nth-child(2) .number{color:var(--green)}.route-note{grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.5}.notice{line-height:1.6;margin-top:10px}.warning{color:var(--muted);font-size:12px;margin-top:8px}footer{border-top:1px solid var(--line);margin-top:10px;padding-top:16px;font-size:12px;line-height:1.7}a{color:inherit}button{margin-top:12px;border:1px solid var(--line);border-radius:9px;background:transparent;padding:10px 16px;color:inherit;font:inherit;cursor:pointer}button:disabled{opacity:.5}@media(max-width:430px){.route-label{align-items:flex-start;flex-direction:column;gap:5px}.route-label .route{height:38px;min-width:43px;font-size:20px}.route-row,.columns{grid-template-columns:minmax(70px,1.1fr) repeat(3,minmax(0,1fr));gap:6px}.number{font-size:23px}.hero .number{font-size:36px}}@media(prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1d232d;--panel:#272e39;--ink:#eef0f3;--muted:#b0bac8;--line:#404754;--green:#7cdbad}}
+</style>
+</head><body><main>
+<header><small>九巴即時到站 · KMB LIVE ARRIVAL</small><h1>東京街 → 美孚</h1><p class="muted">Tonkin Street → Mei Foo</p></header>
+<section class="hero" aria-label="Next available bus"><small>最快到站 · NEXT AVAILABLE BUS</small><div id="next"><p class="notice">正在取得到站時間… Loading…</p></div></section>
+<div class="columns" aria-hidden="true"><span>路線 Route</span><span>下一班</span><span>第二班</span><span>第三班</span></div>
+<section id="routes" aria-label="Arrival times"></section>
+<footer><p id="status" role="status">Connecting to KMB…</p><p>每 60 秒更新 · Refreshes every 60 seconds</p><p>時間為香港時間 · All times HKT</p><p>Source: <a href="https://data.gov.hk/en-data/dataset/hk-td-tis_21-etakmb">KMB / Hong Kong Transport Department / DATA.GOV.HK</a></p><button id="refresh">立即更新 Refresh</button></footer>
+</main><script>
+'use strict';
+const base='https://data.etabus.gov.hk/v1/transport/kmb';
+const targets=[{route:'6',tc:'荔枝角',en:'Lai Chi Kok',seq:15},{route:'6C',tc:'美孚',en:'Mei Foo',seq:18},{route:'6D',tc:'美孚',en:'Mei Foo',seq:20}].map(t=>({...t,serviceType:'1',mapping:null,records:[],updated:null,error:null}));
+const next=document.getElementById('next'),board=document.getElementById('routes'),status=document.getElementById('status'),button=document.getElementById('refresh');
+const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const maxAge=120000;let busy=false;
+async function get(path){const r=await fetch(base+path,{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.data==null)throw new Error('Missing API data');return j.data;}
+function node(tag,cls,txt){const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n;}
+function isTonkin(s){return s && (s.name_tc==='東京街'||/^TONKIN STREET(?:\s*\(.*\))?$/i.test(s.name_en||''));}
+function destinationMatches(r,t){return String(r.dest_tc||'').startsWith(t.tc)||String(r.dest_en||'').toUpperCase().startsWith(t.en.toUpperCase());}
+async function resolve(t){
+  // Identify the actual API direction using the published terminal, not a guessed O/I value.
+  const variants=await Promise.allSettled(['outbound','inbound'].map(async direction=>({direction,data:await get(`/route/${t.route}/${direction}/${t.serviceType}`)})));
+  const matches=variants.filter(v=>v.status==='fulfilled'&&destinationMatches(v.value.data,t)).map(v=>v.value);
+  if(matches.length!==1)throw new Error('Cannot identify destination direction');
+  const {direction}=matches[0],bound=direction==='outbound'?'O':'I';
+  const stops=await get(`/route-stop/${t.route}/${direction}/${t.serviceType}`);
+  const candidate=stops.find(s=>Number(s.seq)===t.seq);
+  if(candidate){const info=await get(`/stop/${candidate.stop}`);if(isTonkin(info))return {stop:candidate.stop,seq:Number(candidate.seq),bound};}
+  // Route sequences can change. Fall back to the current stop metadata, with ambiguity protection.
+  const all=await get('/stop');const ids=new Set(all.filter(isTonkin).map(s=>s.stop));const found=stops.filter(s=>ids.has(s.stop));
+  if(found.length!==1)throw new Error('Cannot uniquely identify Tonkin Street');
+  return {stop:found[0].stop,seq:Number(found[0].seq),bound};
+}
+function filterRows(rows,t){return rows.filter(r=>String(r.route).toUpperCase()===t.route&&r.dir===t.mapping.bound&&Number(r.service_type)===Number(t.serviceType)&&Number(r.seq)===t.mapping.seq);}
+function valid(t,now){if(t.error||t.updated===null||now-t.updated>maxAge)return [];return t.records.filter(r=>r.eta&&Number.isFinite(Date.parse(r.eta))&&Date.parse(r.eta)>=now-30000&&(!Number.isFinite(Date.parse(r.data_timestamp))||now-Date.parse(r.data_timestamp)<=maxAge)).sort((a,b)=>Date.parse(a.eta)-Date.parse(b.eta)).slice(0,3);}
+function minutes(r,now){return Math.max(0,Math.ceil((Date.parse(r.eta)-now)/60000));}
+function etaNode(r,now){const cell=node('div','eta','');if(!r){cell.append(node('div','number muted','—'),node('small','',''));return cell;}const min=minutes(r,now);cell.append(node('div','number',min===0?'即將':String(min)),node('small','',`${min===0?'到站':'分鐘'} · ${fmt.format(new Date(r.eta))}`));return cell;}
+function label(t){const div=node('div','route-label',''),d=node('div','destination','');d.append(node('strong','',t.tc),node('small','',t.en));div.append(node('span','route',t.route),d);return div;}
+function render(){const now=Date.now();board.replaceChildren();next.replaceChildren();const candidates=[];let incomplete=false;
+for(const t of targets){const list=valid(t,now);const row=node('div','route-row','');row.append(label(t));for(let i=0;i<3;i++)row.append(etaNode(list[i],now));let note='';if(t.error){note='暫時無法取得資料 · Data unavailable';incomplete=true;}else if(t.updated===null){note='正在載入 · Loading…';incomplete=true;}else if(now-t.updated>maxAge||(t.records.length&&t.records.every(r=>Number.isFinite(Date.parse(r.data_timestamp))&&now-Date.parse(r.data_timestamp)>maxAge))){note='資料已過期 · Stale data';incomplete=true;}else if(!list.length){note=t.records.map(r=>r.rmk_tc||r.rmk_en).find(Boolean)||'暫無到站資料 · No arrival information';}else{note=[...new Set(list.map(r=>r.rmk_tc||r.rmk_en).filter(Boolean))].join(' · ');}if(note)row.append(node('p','route-note',note));board.append(row);if(list.length)candidates.push({t,r:list[0]});}
+candidates.sort((a,b)=>Date.parse(a.r.eta)-Date.parse(b.r.eta));if(candidates.length){const {t,r}=candidates[0];const hero=node('div','hero-row',''),d=node('div','destination','');d.append(node('strong','',t.tc),node('small','',t.en));hero.append(node('span','route',t.route),d,etaNode(r,now));next.append(hero);if(incomplete)next.append(node('p','warning','部分路線資料未能取得 · Based on available routes'));}else next.append(node('p','notice',targets.every(t=>t.updated===null&&!t.error)?'正在取得到站時間… Loading…':'暫無可用到站資料 · No available predictions'));
+}
+async function refresh(){if(busy)return;busy=true;button.disabled=true;status.textContent='正在更新 · Updating…';try{
+  await Promise.all(targets.map(async t=>{if(!t.mapping){try{t.mapping=await resolve(t);t.error=null;}catch(e){t.error=e.message;console.warn(t.route,e);}}}));
+  // All routes normally share a stop. Group by verified ID so one stop-eta request serves all three.
+  const groups=new Map();for(const t of targets)if(t.mapping){const id=t.mapping.stop;if(!groups.has(id))groups.set(id,[]);groups.get(id).push(t);}
+  await Promise.all([...groups].map(async ([id,ts])=>{try{const rows=await get(`/stop-eta/${id}`);if(!Array.isArray(rows))throw new Error('Invalid ETA data');const now=Date.now();for(const t of ts){t.records=filterRows(rows,t);t.updated=now;t.error=null;}}catch(e){for(const t of ts)t.error=e.message;console.warn(id,e);}}));
+  const count=targets.filter(t=>!t.error&&t.updated!==null).length;status.textContent=count?`更新 Updated ${fmt.format(new Date())} HKT · ${count}/3 routes connected`:'連線失敗 · Unable to retrieve KMB data';
+}finally{busy=false;button.disabled=false;render();}}
+button.addEventListener('click',refresh);render();refresh();setInterval(refresh,60000);setInterval(render,1000);
+</script></body></html>
