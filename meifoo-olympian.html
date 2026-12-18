@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#c8102e"><title>九巴 37 | 美孚 ↔ 奧海城</title><style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;--bg:#f1f3f5;--card:#fff;--panel:#f5f6f8;--ink:#18202b;--muted:#667085;--line:#d8dce2;--green:#147044;--red:#c8102e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:16px}main{width:min(100%,540px);background:var(--card);border-radius:22px;padding:clamp(16px,4vw,28px);box-shadow:0 12px 40px #0001}h1,h2,p{margin:0}h1{font-size:clamp(25px,6vw,34px);margin:6px 0}small,.muted,footer{color:var(--muted)}header{padding-bottom:20px;border-bottom:1px solid var(--line)}.hero{margin:20px 0;background:var(--panel);border-radius:14px;padding:18px}.hero-row{display:flex;gap:12px;align-items:center;margin-top:12px}.route{background:var(--red);color:white;border-radius:10px;font-size:23px;font-weight:800;min-width:48px;height:48px;display:grid;place-items:center;flex-shrink:0}.hero .route{width:64px;height:64px;font-size:32px}.destination{flex:1;min-width:0}.destination strong{display:block}.destination small{display:block;font-size:12px}.number{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15}.hero .number{font-size:42px;color:var(--green)}.eta{text-align:right;min-width:0}.eta small{display:block;font-size:11px;margin-top:3px}.route-row,.columns{display:grid;grid-template-columns:minmax(104px,1.5fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center}.columns{font-size:11px;color:var(--muted);padding:0 0 8px}.columns span:not(:first-child){text-align:right}.route-row{padding:15px 0;border-top:1px solid var(--line)}.route-label{display:flex;align-items:center;gap:8px;min-width:0}.route-row .eta:nth-child(2) .number{color:var(--green)}.route-note{grid-column:1/-1;font-size:12px;color:var(--muted);line-height:1.5}.notice{line-height:1.6;margin-top:10px}.warning{color:var(--muted);font-size:12px;margin-top:8px}footer{border-top:1px solid var(--line);margin-top:10px;padding-top:16px;font-size:12px;line-height:1.7}a{color:inherit}button{margin-top:12px;border:1px solid var(--line);border-radius:9px;background:transparent;padding:10px 16px;color:inherit;font:inherit;cursor:pointer}button:disabled{opacity:.5}@media(max-width:430px){.route-label{align-items:flex-start;flex-direction:column;gap:5px}.route-label .route{height:38px;min-width:43px;font-size:20px}.route-row,.columns{grid-template-columns:minmax(70px,1.1fr) repeat(3,minmax(0,1fr));gap:6px}.number{font-size:23px}.hero .number{font-size:36px}}@media(prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1d232d;--panel:#272e39;--ink:#eef0f3;--muted:#b0bac8;--line:#404754;--green:#7cdbad}}
+
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--panel);padding:5px;border-radius:12px;margin:14px 0}.switch button{margin:0;border:0;font-weight:700;padding:12px 5px;font-size:clamp(13px,3.6vw,16px)}.switch button[aria-pressed="true"]{background:var(--red);color:white}.boarding{margin-top:14px;padding:12px;background:var(--panel);border-radius:10px}.boarding strong{display:block;margin-top:4px}.route-label .route{font-size:20px;min-width:50px}.hero .route{font-size:26px}button:focus-visible{outline:2px solid var(--green);outline-offset:3px}header h1{font-size:clamp(21px,5.6vw,32px)}
+.home{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;margin-bottom:14px;border:1px solid var(--line);border-radius:9px;text-decoration:none;font-size:13px;font-weight:650;color:var(--ink)}.home:focus-visible{outline:2px solid var(--green);outline-offset:3px}.alighting{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.stop-en{font-size:12px;margin-top:3px}.boarding{padding:14px}.route-header{margin:0 0 12px}.arrival-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:14px 0}.arrival-row:last-child{padding-bottom:0}.arrival-label{display:flex;flex-direction:column;gap:3px}.arrival-row .number{font-size:26px;color:var(--ink);white-space:nowrap}.arrival-row:first-child .number{font-size:clamp(27px,8vw,42px);color:var(--green)}.arrival-row .eta small{font-size:12px}.route-note{margin-bottom:8px}footer button{min-height:44px}
+</style></head>
+<body><main>
+<nav aria-label="返回主頁 Back to home"><a class="home" href="./index.html">← 主頁 Home</a></nav>
+<header>
+  <small>九巴即時到站 · KMB LIVE ARRIVAL</small>
+  <div class="switch" role="group" aria-label="行車方向 Travel direction">
+    <button id="toOlympian" type="button" aria-pressed="true">美孚 → 奧海城</button>
+    <button id="toMei" type="button" aria-pressed="false">奧海城 → 美孚</button>
+  </div>
+  <h1 id="heading">美孚 → 奧海城</h1>
+  <p class="muted" id="subtitle">Mei Foo → Olympian City</p>
+  <div class="boarding">
+    <div><small>上車站 · BOARDING STOP</small><strong id="boarding">美孚轉車站</strong><p class="muted stop-en" id="boardingEn">Mei Foo BBI</p></div>
+    <div class="alighting"><small>落車站 · ALIGHTING STOP</small><strong id="alighting">帝柏海灣 奧海城</strong><p class="muted stop-en" id="alightingEn">Central Park, Olympian City</p></div>
+  </div>
+</header>
+<section class="hero" aria-label="Next available bus">
+  <div class="hero-row route-header">
+    <span class="route">37</span>
+    <div class="destination"><small>往 · TO</small><strong id="terminal">奧運站</strong><small id="terminalEn">Olympic Station</small></div>
+  </div>
+  <div id="arrivals" aria-label="Arrival times"><p class="notice">正在取得到站時間… Loading…</p></div>
+</section>
+<footer><p id="status" role="status">正在連線 · Connecting…</p><p>每 60 秒更新 · Refreshes every 60 seconds</p><p>時間為香港時間 · All times HKT</p><p>Source: <a href="https://data.gov.hk/en-data/dataset/hk-td-tis_21-etakmb">KMB / Hong Kong Transport Department / DATA.GOV.HK</a></p><button id="refresh" type="button">立即更新 Refresh</button></footer>
+</main>
+<script>
+'use strict';
+const base = 'https://data.etabus.gov.hk/v1/transport/kmb';
+const route = '37';
+const configs = {
+  olympian: { heading:'美孚 → 奧海城', subtitle:'Mei Foo → Olympian City', boarding:'美孚轉車站', boardingEn:'Mei Foo BBI', alighting:'帝柏海灣 奧海城', alightingEn:'Central Park, Olympian City', terminal:'奧運站', terminalEn:'Olympic Station', from:'mei', to:'central' },
+  mei: { heading:'奧海城 → 美孚', subtitle:'Olympian City → Mei Foo', boarding:'奧運站巴士總站', boardingEn:'Olympic Station Bus Terminus', alighting:'美孚轉車站', alightingEn:'Mei Foo BBI', terminal:'葵盛（中）', terminalEn:'Kwai Shing (Central)', from:'olympic', to:'mei' }
+};
+const states = Object.fromEntries(Object.keys(configs).map(key=>[key,{records:[],updated:null,busy:false,error:null,partial:false}]));
+const $ = id=>document.getElementById(id);
+const fmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const maxAge = 150000;
+const metadataTTL = 86400000;
+let direction = 'olympian';
+try { if(localStorage.getItem('mybus-route37-direction')==='mei') direction='mei'; } catch {}
+async function get(path) {
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),15000);
+  try {
+    const response = await fetch(base+path,{cache:'no-store',signal:controller.signal});
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const json = await response.json();
+    if(!Array.isArray(json.data)) throw new Error('Invalid API data');
+    return json.data;
+  } finally { clearTimeout(timer); }
+}
+// Match stop names (not public stop reference codes) and validate the journey order.
+const norm = value=>String(value||'').normalize('NFKC').toUpperCase().replace(/\s*\([A-Z]{2}\d+[A-Z]?\)\s*$/,'').replace(/[\s,，()（）/\-、]/g,'');
+function matchesStop(stop,key) {
+  if(!stop) return false;
+  const tc=norm(stop.name_tc), en=norm(stop.name_en);
+  if(key==='mei') return /^(美孚轉車站|美孚站|美孚)$/.test(tc)||/^MEIFOO(BBI|BUSINTERCHANGE|STATION)?$/.test(en);
+  if(key==='central') return /^(帝柏海灣|帝柏海灣奧海城)$/.test(tc)||/^CENTRALPARK(OLYMPIANCITY)?$/.test(en);
+  if(key==='olympic') return /^(奧運站巴士總站|奧運站總站)$/.test(tc)||/^OLYMPICSTATION(BUSTERMINUS|TERMINUS)$/.test(en);
+  return false;
+}
+function findSegment(rows, stops, cfg) {
+  const ordered = [...rows].sort((a,b)=>Number(a.seq)-Number(b.seq));
+  const candidates=[];
+  for(let i=0;i<ordered.length;i++) {
+    if(!matchesStop(stops.get(ordered[i].stop),cfg.from)) continue;
+    if(ordered.slice(i+1).some(row=>matchesStop(stops.get(row.stop),cfg.to))) candidates.push(ordered[i]);
+  }
+  // Never guess if there are multiple potential boarding stops.
+  return candidates.length===1?candidates[0]:null;
+}
+let metadataPromise=null, metadataAt=0;
+const routeStopPromises=new Map();
+async function metadata() {
+  if(metadataPromise&&Date.now()-metadataAt<metadataTTL) return metadataPromise;
+  metadataAt=Date.now();
+  metadataPromise=(async()=>{
+    const [routes,stops]=await Promise.all([get('/route/'),get('/stop')]);
+    const variants=routes.filter(r=>String(r.route)===route&&['O','I'].includes(r.bound));
+    if(!variants.length) throw new Error('Route 37 not found');
+    return {variants,stops:new Map(stops.map(s=>[s.stop,s]))};
+  })().catch(error=>{metadataPromise=null;throw error;});
+  return metadataPromise;
+}
+function routeStops(variant) {
+  const bound=variant.bound==='O'?'outbound':'inbound';
+  const path='/route-stop/'+route+'/'+bound+'/'+variant.service_type;
+  const cached=routeStopPromises.get(path);
+  if(cached&&Date.now()-cached.at<metadataTTL) return cached.promise;
+  const promise=get(path).catch(error=>{routeStopPromises.delete(path);throw error;});
+  routeStopPromises.set(path,{at:Date.now(),promise});
+  return promise;
+}
+async function resolve(dir) {
+  const {variants,stops}=await metadata();
+  const results=await Promise.allSettled(variants.map(async variant=>{
+    const rows=await routeStops(variant);
+    const start=findSegment(rows,stops,configs[dir]);
+    return start?{stop:start.stop,seq:Number(start.seq),bound:variant.bound,serviceType:Number(variant.service_type)}:null;
+  }));
+  const mappings=results.filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value);
+  if(!mappings.length) throw new Error('No verified boarding and alighting stop pair');
+  return {mappings,partial:results.some(r=>r.status==='rejected')};
+}
+function filterRows(rows,mappings) {
+  return rows.filter(r=>String(r.route)===route&&mappings.some(m=>r.dir===m.bound&&Number(r.service_type)===m.serviceType&&Number(r.seq)===m.seq));
+}
+function valid(state,now) {
+  if(state.error||state.updated===null||now-state.updated>maxAge) return [];
+  return state.records.filter(r=>r.eta&&Number.isFinite(Date.parse(r.eta))&&Date.parse(r.eta)>=now-30000&&(!Number.isFinite(Date.parse(r.data_timestamp))||now-Date.parse(r.data_timestamp)<=maxAge)).sort((a,b)=>Date.parse(a.eta)-Date.parse(b.eta)).slice(0,3);
+}
+function node(tag,cls,content) {
+  const n=document.createElement(tag);n.className=cls;n.textContent=content;return n;
+}
+function render() {
+  const state=states[direction], now=Date.now(), list=valid(state,now), board=$('arrivals');
+  board.replaceChildren();
+  $('refresh').disabled=state.busy;
+  const outdated=state.updated!==null&&(now-state.updated>maxAge||(state.records.length>0&&state.records.every(r=>Number.isFinite(Date.parse(r.data_timestamp))&&now-Date.parse(r.data_timestamp)>maxAge)));
+  $('status').textContent=state.busy?'正在更新 · Updating…':state.error?'連線失敗 · Unable to retrieve KMB data':outdated?'資料已過期 · Stale data':state.updated===null?'正在連線 · Connecting…':'更新 Updated '+fmt.format(new Date(state.updated))+' HKT';
+  if(!list.length) {
+    const note=state.error?'暫時無法取得資料 · Data unavailable':outdated?'資料已過期 · Stale data':state.updated===null?'正在取得到站時間… Loading…':state.records.map(r=>r.rmk_tc||r.rmk_en).find(Boolean)||'暫無到站資料 · No arrival information';
+    board.append(node('p','notice',note));
+  } else {
+    list.forEach((r,i)=>{
+      const row=node('div','arrival-row',''),left=node('div','arrival-label',''),right=node('div','eta','');
+      left.append(node('strong','',['下一班','第二班','第三班'][i]),node('small','', ['Next bus','Second bus','Third bus'][i]));
+      const min=Math.max(0,Math.ceil((Date.parse(r.eta)-now)/60000));
+      right.append(node('div','number',min===0?'即將到站':String(min)+' 分'),node('small','',fmt.format(new Date(r.eta))+' HKT'));
+      row.append(left,right);board.append(row);
+      const note=r.rmk_tc||r.rmk_en;
+      if(note) board.append(node('p','route-note',note));
+    });
+  }
+  if(state.partial) board.append(node('p','warning','部分班次資料未能取得 · Partial data'));
+}
+async function refresh(dir=direction) {
+  const state=states[dir];if(state.busy)return;
+  state.busy=true;if(dir===direction)render();
+  try {
+    const {mappings,partial}=await resolve(dir);
+    const groups=new Map();
+    for(const m of mappings) {if(!groups.has(m.stop))groups.set(m.stop,[]);groups.get(m.stop).push(m);}
+    const results=await Promise.allSettled([...groups].map(async([stop,ms])=>filterRows(await get('/stop-eta/'+stop),ms)));
+    const succeeded=results.filter(r=>r.status==='fulfilled');
+    if(!succeeded.length)throw new Error('ETA request failed');
+    const all=succeeded.flatMap(r=>r.value);
+    state.records=[...new Map(all.map(r=>[[r.dir,r.service_type,r.seq,r.eta_seq,r.eta].join('/'),r])).values()];
+    state.updated=Date.now();state.error=null;state.partial=partial||succeeded.length<results.length;
+  } catch(error) {
+    console.warn('Route 37:',error);
+    state.error=error.message;state.partial=false;
+  } finally {state.busy=false;if(dir===direction)render();}
+}
+function switchDirection(dir) {
+  direction=dir;try{localStorage.setItem('mybus-route37-direction',dir);}catch{}
+  $('toOlympian').setAttribute('aria-pressed',String(dir==='olympian'));
+  $('toMei').setAttribute('aria-pressed',String(dir==='mei'));
+  for(const id of ['heading','subtitle','boarding','boardingEn','alighting','alightingEn','terminal','terminalEn']) $(id).textContent=configs[dir][id];
+  render();refresh(dir);
+}
+$('toOlympian').addEventListener('click',()=>switchDirection('olympian'));
+$('toMei').addEventListener('click',()=>switchDirection('mei'));
+$('refresh').addEventListener('click',()=>refresh());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+switchDirection(direction);
+setInterval(()=>{if(!document.hidden)refresh();},60000);
+setInterval(render,1000);
+</script></body></html>
